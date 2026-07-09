@@ -11,7 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->validateCsrfTokens(except: [
+            'api/chat-log',
+            'api/save-chat',
+            'proxy/chat',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

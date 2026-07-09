@@ -15,21 +15,20 @@ class DashboardController extends Controller
         // Hitung total knowledge
         $totalKnowledge = DB::table('knowledge')->count();
         
-        // Hitung chat hari ini (jika ada table chats)
-        $chatToday = 0;
-        if (DB::getSchemaBuilder()->hasTable('chats')) {
-            $chatToday = DB::table('chats')
-                ->whereDate('created_at', today())
-                ->count();
-        }
+        // Hitung chat hari ini
+        $chatToday = DB::connection('ai_chat')->table('chat_history')
+            ->whereDate('created_at', today())
+            ->count();
         
-        // Akurasi bot (default 94%, bisa di-update jika ada table)
-        $botAccuracy = 94;
-        if (DB::getSchemaBuilder()->hasTable('bot_stats')) {
-            $botAccuracy = DB::table('bot_stats')
-                ->latest('created_at')
-                ->value('accuracy') ?? 94;
-        }
+        // Hitung total semua chat untuk hitung akurasi
+        $allChatsCount = DB::connection('ai_chat')->table('chat_history')->count();
+        $missedChats = DB::connection('ai_chat')->table('chat_history')
+            ->where('jawaban', 'like', '%Informasi tidak ditemukan%')
+            ->count();
+            
+        $botAccuracy = $allChatsCount > 0 
+            ? round((($allChatsCount - $missedChats) / $allChatsCount) * 100, 1) 
+            : 100;
         
         // Get recent documents
         $recentDocuments = DB::table('documents')

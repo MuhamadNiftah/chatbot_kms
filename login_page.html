@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<base href="../../../../">
+	<meta charset="utf-8" />
+	<title>Halaman Login | Mitra Darat</title>
+	<meta name="description" content="Login Mitra Darat" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+	<link href="https://mitradarat.dephub.go.id/assets/css/style.bundle.min.css" rel="stylesheet" type="text/css" />
+	<link rel="shortcut icon" href="https://mitradarat.dephub.go.id/assets/img/icon.png" />
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+	<script src="https://mitradarat.dephub.go.id/assets/js/plugins.bundle.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+	<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+</head>
+
+<script type="text/javascript">
+	function normalizeLoginUsernameValue(value) {
+		return (value || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+	}
+
+	function normalizeLoginUsernameInput(element) {
+		var normalizedValue = normalizeLoginUsernameValue(element.val());
+
+		if (element.val() !== normalizedValue) {
+			element.val(normalizedValue);
+		}
+	}
+
+	$(document).ready(function() {
+		$("#form1").submit(function(event) {
+			event.preventDefault();
+			var $form = $(this);
+			normalizeLoginUsernameInput($('input[name="username"]'));
+
+			Swal.fire({
+				title: "",
+				icon: "info",
+				text: "Mohon ditunggu...",
+				didOpen: function() {
+					Swal.showLoading()
+				}
+			})
+
+			var url = 'https://mitradarat.dephub.go.id/auth/action/login';
+
+			$.post(url, $form.serialize(), function(data) {
+				console.log(data);
+				var ret = $.parseJSON(data);
+				swal.close();
+				if (ret.success) {
+					// console.log(ret.data);
+					var role = ret.data.role;
+					if (role == 91 || role == 92) {
+						window.location = "https://mitradarat.dephub.go.id/main/dashboard_eomudik";
+					} else {
+						window.location = "https://mitradarat.dephub.go.id/main";
+					}
+				} else {
+					Swal.fire({
+						title: ret.title,
+						text: ret.text,
+						icon: 'error',
+						showConfirmButton: false,
+						timer: 2500
+					})
+				}
+			}).fail(function(data) {
+				swal.close();
+				Swal.fire({
+					title: 'Error',
+					text: '404 Halaman Tidak Ditemukan',
+					icon: 'error',
+					showConfirmButton: false,
+					timer: 2500
+				})
+			});
+		});
+	});
+</script>
+<style>
+	body {
+		font-family: 'Poppins', sans-serif;
+		font-size: 18px !important;
+		background-color: #f8f9fa;
+	}
+</style>
+
+<body class="kt-body" class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading bgi-size-cover bgi-position-top bgi-no-repea" style="background-image: url(https://simpelpol.id/assets/img/bg-3.jpg);background-position: center; background-size: 103%;">
+	<style type="text/css">
+		#buttonDiv {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			width: 100%;
+		}
+	</style>
+	<div class="d-flex flex-column flex-root">
+		<div class="login login-4 login-signin-on d-flex flex-row-fluid" id="kt_login">
+			<div class="d-flex flex-center flex-row-fluid t">
+				<div class="login-form text-center p-7 position-relative overflow-hidden">
+					<div class="d-flex flex-center mb-3">
+						<a href="#">
+							<img src="https://mitradarat.dephub.go.id/assets/img/icon.png" alt="" style="width: 50%; height: auto" />
+						</a>
+					</div>
+					<div class="login-signin">
+						<div class="mb-10">
+							<h3>Halaman Login</h3>
+							<div class="text-muted font-weight-bold">Silahkan masuk dengan menggunakan akun terdaftar
+								anda</div>
+						</div>
+						<form class="form" id="form1" action="" class="sign-in-form" method="post" enctype="multipart/form-data" autocomplete="off">
+							<input type="hidden" name="x_token" value="f8c00ab9902f217bfbff746dcb1fc4bb" />							<div class="form-group mb-5">
+												<input class="form-control h-auto form-control-solid py-4 px-8" id="username" type="text" placeholder="Username" name="username" maxlength="30" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required />
+							</div>
+							<div class="form-group mb-5">
+								<input class="form-control h-auto form-control-solid py-4 px-8" type="password" placeholder="Password" name="password" maxlength="50" autocomplete="current-password" required />
+							</div>
+							<button type="submit" id="kt_login_signin_submit" class="btn btn-primary font-weight-bold btn-block" style="background-color: #224DDD; border-color: #224DDD; margin-top: 40px; height: 48px;">Masuk</button>
+							<div class="d-flex flex-column position-relative text-center my-5">
+								<!-- <div class="my-5 align-self-center justify-content-center ">
+									<p class="mb-0"></p>
+								</div> -->
+								<div class="form-group col-lg-12 mx-auto d-flex align-items-center my-4">
+									<div class="border-bottom w-100 ml-5" style="border-bottom: 3px solid #EBEDF3 !important"></div>
+									<span class="px-2 small text-muted font-weight-bold text-muted">Atau</span>
+									<div class="border-bottom w-100 mr-5" style="border-bottom: 3px solid #EBEDF3 !important"></div>
+								</div>
+								<div class="row">
+									<div class="col-lg-6">
+										<div class="w-100 text-center d-flex justify-content-center align-items-center" id="buttonDiv"></div>
+									</div>
+									<div class="col-lg-6">
+										<div class="w-100 text-center d-flex justify-content-center align-items-center" id="buttonSso">
+											<!-- <button class="btn w-sm mb-1 btn-rounded btn-outline-warning">Warning</button> -->
+											<a href="https://hubnet.kemenhub.go.id/sso/oauth/authorize?client_id=9dae37d0-a4f6-4676-bf12-c681ed0fd378&redirect_uri=https://mitradarat.kemenhub.go.id/auth/loginsso&response_type=code" class="btn btn-light rounded-pill waves-effect waves-light shadow-none text-reset" style="background-color: white !important; border: 1px solid #dadce0 !important;">
+												<img class="mr-3 font-weight-bold" src="https://mitradarat.dephub.go.id/assets/img/icon.png" alt="SSO" style="height: 25px; width: 25px;">SSO
+											</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!--end::Login-->
+	</div>
+
+	<style type="text/css">
+		.ngi {
+			width: 100%;
+			text-align: center;
+			margin-bottom: 10px;
+		}
+
+		.embuh {
+			width: 100%;
+			text-align: center;
+			margin-bottom: 10px;
+		}
+	</style>
+	<a href="https://hubdat.kemenhub.go.id/id/">
+		<img src="https://mitradarat.dephub.go.id/assets/img/hubdat.png" alt="Kementerian Perhubungan" style="width: 130pt; height: auto; margin-bottom: 10px; margin-left: auto; margin-right: auto; display: flex" />
+	</a>
+	<div class="embuh" style="color: #224DDD">&copy; Direktorat Jenderal Perhubungan Darat 2023</div>
+
+	<!--end::Main-->
+
+	<script>
+		var KTAppSettings = {
+			"breakpoints": {
+				"sm": 576,
+				"md": 768,
+				"lg": 992,
+				"xl": 1200,
+				"xxl": 1400
+			},
+			"colors": {
+				"theme": {
+					"base": {
+						"white": "#ffffff",
+						"primary": "#3699FF",
+						"secondary": "#E5EAEE",
+						"success": "#1BC5BD",
+						"info": "#8950FC",
+						"warning": "#FFA800",
+						"danger": "#F64E60",
+						"light": "#E4E6EF",
+						"dark": "#181C32"
+					},
+					"light": {
+						"white": "#ffffff",
+						"primary": "#E1F0FF",
+						"secondary": "#EBEDF3",
+						"success": "#C9F7F5",
+						"info": "#EEE5FF",
+						"warning": "#FFF4DE",
+						"danger": "#FFE2E5",
+						"light": "#F3F6F9",
+						"dark": "#D6D6E0"
+					},
+					"inverse": {
+						"white": "#ffffff",
+						"primary": "#ffffff",
+						"secondary": "#3F4254",
+						"success": "#ffffff",
+						"info": "#ffffff",
+						"warning": "#ffffff",
+						"danger": "#ffffff",
+						"light": "#464E5F",
+						"dark": "#ffffff"
+					}
+				},
+				"gray": {
+					"gray-100": "#F3F6F9",
+					"gray-200": "#EBEDF3",
+					"gray-300": "#E4E6EF",
+					"gray-400": "#D1D3E0",
+					"gray-500": "#B5B5C3",
+					"gray-600": "#7E8299",
+					"gray-700": "#5E6278",
+					"gray-800": "#3F4254",
+					"gray-900": "#181C32"
+				}
+			},
+			"font-family": "Poppins"
+		};
+	</script>
+	<script type="text/javascript">
+		$(document).ready(function() {
+			initGoogleLogin();
+
+      $('#username').trigger('focus');
+
+			$('#kt_login_signin_submit').click(function() {
+				$('#form1').submit();
+			});
+
+			normalizeLoginUsernameInput($('input[name="username"]'));
+
+			$('input[name="username"]').on('input change blur', function() {
+				normalizeLoginUsernameInput($(this));
+			});
+		});
+
+    function handleCredentialResponse(response) {
+      if (!response || !response.credential) {
+        Swal.fire({
+          title: 'Error',
+          text: 'Credential Google tidak tersedia.',
+          icon: 'error',
+          showConfirmButton: false,
+          timer: 2000
+        });
+        return;
+      }
+
+      loginWithGoogle(response.credential);
+    }
+
+		function loginWithGoogle(idToken) {
+      Swal.fire({
+        title: '',
+        icon: 'info',
+        text: 'Mohon ditunggu...',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      const url = 'https://mitradarat.dephub.go.id/auth/action/loginGoogle';
+
+      $.ajax({
+        type: 'POST',
+        url: url,
+        dataType: 'json',
+        data: {
+          id_token: idToken,
+          "x_token": "f8c00ab9902f217bfbff746dcb1fc4bb"
+        },
+        success: function(ret) {
+          Swal.close();
+
+          if (ret.success) {
+            window.location = "https://mitradarat.dephub.go.id/main";
+            return;
+          }
+
+          Swal.fire({
+            title: ret.title || 'Gagal',
+            text: ret.text || 'Login Google gagal.',
+            icon: 'error',
+            showConfirmButton: false,
+            timer: ret.timer ?? 2500
+          });
+        },
+        error: function(xhr) {
+          Swal.close();
+
+          Swal.fire({
+            title: 'Error',
+            text: xhr.responseJSON?.text || 'Login Google gagal.',
+            icon: 'error',
+            showConfirmButton: false,
+            timer: 2500
+          });
+        }
+      });
+    }
+
+    function initGoogleLogin() {
+      if (!(window.google && google.accounts && google.accounts.id)) {
+        return;
+      }
+
+      google.accounts.id.initialize({
+        client_id: "579809768382-s7qaml1eqjb6k8ri34a6c7fe5iu0anu7.apps.googleusercontent.com",
+        callback: handleCredentialResponse
+      });
+
+      const btnDiv = document.getElementById('buttonDiv');
+
+      if (btnDiv) {
+        google.accounts.id.renderButton(btnDiv, {
+          type: "standard",
+          theme: document.documentElement.getAttribute('data-bs-theme') === 'dark' ? "filled_black" : "outline",
+          size: "large",
+          locale: "id",
+          text: "signin_with",
+          shape: "rectangular"
+        });
+      }
+    }
+	</script>
+	</body>
+
+</html>

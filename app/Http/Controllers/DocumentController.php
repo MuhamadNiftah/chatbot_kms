@@ -11,7 +11,7 @@ class DocumentController extends Controller
     {
         $request->validate([
             'nama_dokumen' => 'required',
-            'file' => 'required|mimes:pdf|max:2048'
+            'file' => 'required|extensions:pdf,docx,doc,xlsx,xls,txt,csv,jpg,jpeg,png,bmp|max:10240'
         ]);
 
         // simpan file ke storage

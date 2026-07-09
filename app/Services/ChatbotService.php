@@ -6,7 +6,12 @@ use Illuminate\Support\Facades\Http;
 
 class ChatbotService
 {
-    protected $baseUrl = 'http://localhost:8001';
+    protected $baseUrl;
+
+    public function __construct()
+    {
+        $this->baseUrl = env('CHATBOT_API_URL', 'http://127.0.0.1:8002');
+    }
 
     public function chat($userId, $question)
     {

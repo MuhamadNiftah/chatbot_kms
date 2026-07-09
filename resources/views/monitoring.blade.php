@@ -6,203 +6,113 @@
 <title>Monitoring — AI KMS</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="{{ asset('css/monitoring.css') }}">
 <style>
-:root {
-  --bg:       #080d17;
-  --surface:  #0e1626;
-  --surface2: #14213a;
-  --border:   rgba(99,160,255,0.1);
-  --border2:  rgba(99,160,255,0.2);
-  --text:     #e8f0ff;
-  --muted:    rgba(180,210,255,0.45);
-  --accent:   #3b82f6;
-  --accent2:  #60a5fa;
-  --cyan:     #22d3ee;
-  --violet:   #818cf8;
-  --success:  #34d399;
-  --warn:     #fbbf24;
+/* User Menu Dropdown Styles */
+.user-menu-container {
+  position: relative;
+  display: inline-block;
 }
-
-*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
-html,body { height:100%; }
-
-body {
-  background: var(--bg);
-  font-family: 'Syne', sans-serif;
-  color: var(--text);
+.avatar-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  outline: none;
   display: flex;
-  overflow: hidden;
-  height: 100vh;
+  align-items: center;
 }
-
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
-
-/* SIDEBAR */
-.sidebar {
-  width: 240px; min-width: 240px;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  display: flex; flex-direction: column;
-  padding: 28px 16px;
-  position: relative; overflow: hidden;
+.avatar-btn:hover .avatar {
+  transform: scale(1.05);
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
 }
-.sidebar::before {
-  content: '';
-  position: absolute; top: -60px; left: -60px;
-  width: 200px; height: 200px;
-  background: radial-gradient(circle, rgba(59,130,246,0.12), transparent 70%);
-  pointer-events: none;
+.user-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 160px;
+  background: #0f172a;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  border-radius: 12px;
+  padding: 6px 0;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+  display: none;
+  z-index: 100;
 }
-.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin-bottom: 36px; }
-.brand-icon {
-  width: 36px; height: 36px;
-  background: linear-gradient(135deg, var(--accent), var(--violet));
-  border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 18px; flex-shrink: 0;
-  animation: iconPulse 3s ease-in-out infinite;
+.user-menu-dropdown.show {
+  display: block;
+  animation: dropdownFadeIn 0.2s ease forwards;
 }
-@keyframes iconPulse {
-  0%,100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.4); }
-  50%      { box-shadow: 0 0 0 8px rgba(59,130,246,0); }
+@keyframes dropdownFadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.brand-name { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1; }
-.brand-sub { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--cyan); opacity: 0.7; letter-spacing: 1.5px; text-transform: uppercase; }
-.nav-label { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); padding: 0 12px; margin-bottom: 8px; }
-.nav-item {
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 12px; border-radius: 10px;
-  color: var(--muted); text-decoration: none;
-  font-size: 13.5px; font-weight: 500;
-  transition: all 0.2s; margin-bottom: 2px; position: relative;
+.user-menu-header {
+  padding: 6px 14px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
 }
-.nav-item:hover { background: rgba(59,130,246,0.08); color: var(--text); }
-.nav-item.active { background: rgba(59,130,246,0.12); color: var(--accent2); }
-.nav-item.active::before {
-  content: ''; position: absolute;
-  left: 0; top: 20%; bottom: 20%;
-  width: 3px; background: var(--accent); border-radius: 0 3px 3px 0;
+.user-menu-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
 }
-.nav-icon { font-size: 15px; width: 20px; text-align: center; }
-.nav-spacer { flex: 1; }
-.logout-btn {
-  display: flex; align-items: center; gap: 10px;
-  width: 100%; padding: 10px 12px; border-radius: 10px;
-  border: 1px solid rgba(239,68,68,0.25);
-  background: rgba(239,68,68,0.06);
-  color: #f87171; font-family: 'Syne', sans-serif;
-  font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+.user-menu-role {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: #64748b;
+  margin-top: 1px;
 }
-.logout-btn:hover { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.4); }
-
-/* MAIN */
-.main { flex: 1; overflow-y: auto; padding: 32px 36px; position: relative; }
-.main::before {
-  content: ''; position: fixed; top: 0; right: 0;
-  width: 500px; height: 500px;
-  background: radial-gradient(ellipse at top right, rgba(59,130,246,0.06), transparent 60%);
-  pointer-events: none; z-index: 0;
+.user-menu-divider {
+  height: 1px;
+  background: rgba(99, 102, 241, 0.15);
+  margin: 6px 0;
 }
-
-/* TOPBAR */
-.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; position: relative; z-index: 1; }
-.topbar-left h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
-.topbar-left p { font-size: 13px; color: var(--muted); margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
-.topbar-right { display: flex; align-items: center; gap: 12px; }
-.avatar {
-  width: 36px; height: 36px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), var(--violet));
-  display: flex; align-items: center; justify-content: center;
-  font-size: 13px; font-weight: 700;
+.user-menu-item {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 8px 14px;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  box-sizing: border-box;
 }
-.status-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; animation: blink 2s ease-in-out infinite; }
-@keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
-
-/* STAT CARDS */
-.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; position: relative; z-index: 1; }
-.stat-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 16px; padding: 20px;
-  position: relative; overflow: hidden;
-  animation: fadeUp 0.5s ease both;
-  transition: border-color 0.2s, transform 0.2s;
+.user-menu-item:hover {
+  background: rgba(99, 102, 241, 0.08);
+  color: #f8fafc;
 }
-.stat-card:hover { border-color: var(--border2); transform: translateY(-2px); }
-.stat-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; }
-.stat-card.blue::after   { background: linear-gradient(90deg, transparent, var(--accent), transparent); }
-.stat-card.cyan::after   { background: linear-gradient(90deg, transparent, var(--cyan), transparent); }
-.stat-card.violet::after { background: linear-gradient(90deg, transparent, var(--violet), transparent); }
-.stat-card.green::after  { background: linear-gradient(90deg, transparent, var(--success), transparent); }
-.stat-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 14px; }
-.stat-card.blue   .stat-icon { background: rgba(59,130,246,0.12); }
-.stat-card.cyan   .stat-icon { background: rgba(34,211,238,0.12); }
-.stat-card.violet .stat-icon { background: rgba(129,140,248,0.12); }
-.stat-card.green  .stat-icon { background: rgba(52,211,153,0.12); }
-.stat-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
-.stat-value { font-size: 28px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
-.stat-card.blue   .stat-value { color: var(--accent2); }
-.stat-card.cyan   .stat-value { color: var(--cyan); }
-.stat-card.violet .stat-value { color: var(--violet); }
-.stat-card.green  .stat-value { color: var(--success); }
-@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
-
-/* PANEL */
-.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; animation: fadeUp 0.5s 0.25s ease both; position: relative; z-index: 1; margin-bottom: 20px; }
-.panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-.panel-title { font-size: 14px; font-weight: 700; letter-spacing: -0.2px; }
-.panel-badge { font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 3px 8px; border-radius: 20px; background: rgba(59,130,246,0.12); color: var(--accent2); border: 1px solid rgba(59,130,246,0.2); }
-
-/* TABLE */
-.activity-table { width: 100%; border-collapse: collapse; }
-.activity-table th { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
-.activity-table td { padding: 12px 0; font-size: 13px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
-.activity-table tr:last-child td { border-bottom: none; }
-.activity-table tr:hover td { background: rgba(59,130,246,0.04); }
-.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
-.badge-info { background: rgba(59,130,246,0.12); color: var(--accent2); border: 1px solid rgba(59,130,246,0.2); }
-.badge-muted { background: rgba(180,210,255,0.08); color: var(--muted); border: 1px solid var(--border); }
+.user-menu-item.logout:hover {
+  background: rgba(239, 68, 68, 0.08);
+  color: #f87171;
+}
 </style>
 </head>
 <body>
 
 <!-- SIDEBAR -->
 <aside class="sidebar">
-  <div class="brand">
-    <div class="brand-icon">🤖</div>
-    <div>
-      <div class="brand-name">AI KMS</div>
-      <div class="brand-sub">Didimax v2.0</div>
-    </div>
+  <div class="brand" style="margin-bottom: 30px; display: flex; align-items: center; justify-content: center; padding: 0 4px;">
+    <img src="/logo.png" alt="Didimax Logo" style="height: 34px; width: auto; max-width: 100%;">
   </div>
 
   <div class="nav-label">Menu</div>
 
-  <a href="/dashboard" class="nav-item">
-    <span class="nav-icon">⚡</span> Dashboard
-  </a>
-  <a href="/knowledge" class="nav-item">
-    <span class="nav-icon">📚</span> Knowledge Base
-  </a>
-  <a href="/upload" class="nav-item">
-    <span class="nav-icon">📄</span> Upload Dokumen
-  </a>
-  <a href="/update" class="nav-item">
-    <span class="nav-icon">✏️</span> Update Pengetahuan
-  </a>
-  <a href="/monitoring" class="nav-item active">
-    <span class="nav-icon">📊</span> Monitoring
-  </a>
+  <a href="/dashboard" class="nav-item"><span class="nav-icon">⚡</span> Dashboard</a>
+  <a href="/knowledge" class="nav-item"><span class="nav-icon">📚</span> Knowledge Base</a>
+  <a href="/monitoring" class="nav-item active"><span class="nav-icon">📊</span> Monitoring</a>
 
   <div class="nav-spacer"></div>
 
-  <form method="POST" action="/logout">
-    @csrf
-    <button type="submit" class="logout-btn">
-      <span>🚪</span> Logout
-    </button>
-  </form>
 </aside>
 
 <!-- MAIN -->
@@ -216,7 +126,24 @@ body {
     </div>
     <div class="topbar-right">
       <div class="status-dot"></div>
-      <div class="avatar">A</div>
+      <div class="user-menu-container">
+        <button class="avatar-btn" onclick="toggleUserMenu(event)">
+          <div class="avatar">A</div>
+        </button>
+        <div class="user-menu-dropdown" id="userMenuDropdown">
+          <div class="user-menu-header">
+            <span class="user-menu-name">Admin KMS</span>
+            <span class="user-menu-role">Administrator</span>
+          </div>
+          <div class="user-menu-divider"></div>
+          <form method="POST" action="/logout" style="margin: 0; width: 100%;">
+            @csrf
+            <button type="submit" class="user-menu-item logout">
+              <span>🚪</span> Logout
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -245,13 +172,33 @@ body {
     </div>
   </div>
 
-  <!-- GRAFIK HARIAN -->
-  <div class="panel">
-    <div class="panel-header">
-      <span class="panel-title">Chat Harian (7 Hari Terakhir)</span>
-      <span class="panel-badge">Live</span>
+  <!-- CHARTS -->
+  <div class="charts-grid">
+    <!-- GRAFIK HARIAN -->
+    <div class="panel chart-panel">
+      <div class="panel-header">
+        <span class="panel-title">Aktivitas Chat (7 Hari Terakhir)</span>
+        <span class="panel-badge">Trend</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="chartHarian"></canvas>
+      </div>
     </div>
-    <canvas id="chartHarian" height="60"></canvas>
+
+    <!-- DISTRIBUSI KATEGORI -->
+    <div class="panel chart-panel">
+      <div class="panel-header">
+        <span class="panel-title">Kategori Pengetahuan</span>
+        <span class="panel-badge">Knowledge</span>
+      </div>
+      <div class="chart-container" style="display: flex; align-items: center; justify-content: center;">
+        <canvas id="chartKategori"></canvas>
+        <div class="donut-center">
+          <span class="donut-val">{{ $stats['totalKnowledge'] }}</span>
+          <span class="donut-lab">Total</span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- TABEL RIWAYAT CHAT -->
@@ -264,9 +211,11 @@ body {
       <thead>
         <tr>
           <th>#</th>
+          <th>Model</th>
           <th>Pertanyaan User</th>
           <th>Jawaban AI</th>
           <th>Waktu</th>
+          <th>Aksi</th>
         </tr>
       </thead>
       <tbody>
@@ -275,17 +224,28 @@ body {
           <td style="color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 11px;">
             {{ $index + 1 }}
           </td>
-          {{-- ✅ FIX: pakai kolom user_message --}}
+          <td>
+            <span class="badge badge-info">{{ $chat->model ?? 'deepseek' }}</span>
+          </td>
+          {{-- ✅ FIX: pakai kolom pertanyaan dari chat_history --}}
           <td style="max-width: 220px;">
-            {{ Str::limit($chat->user_message, 70) }}
+            {{ Str::limit($chat->pertanyaan, 70) }}
           </td>
-          {{-- ✅ FIX: pakai kolom ai_reply --}}
+          {{-- ✅ FIX: pakai kolom jawaban dari chat_history --}}
           <td style="max-width: 220px; color: var(--muted);">
-            {{ Str::limit($chat->ai_reply, 70) }}
+            {{ Str::limit($chat->jawaban, 70) }}
           </td>
-          {{-- ✅ FIX: pakai kolom created_at --}}
+          {{-- ✅ FIX: pakai kolom created_at dari chat_history --}}
           <td style="color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; white-space: nowrap;">
             {{ \Carbon\Carbon::parse($chat->created_at)->format('d M Y H:i') }}
+          </td>
+          <td>
+            <button class="btn-view" 
+                    data-question="{{ htmlspecialchars($chat->pertanyaan) }}" 
+                    data-answer="{{ htmlspecialchars($chat->jawaban) }}"
+                    onclick="openModal(this)">
+              Lihat
+            </button>
           </td>
         </tr>
         @empty
@@ -301,42 +261,46 @@ body {
 
 </main>
 
-<script>
-  const labels = @json(array_column($dailyStats, 'date'));
-  const data   = @json(array_column($dailyStats, 'count'));
+<!-- MODAL CHAT DETAIL -->
+<div class="modal-overlay" id="chatModal" onclick="closeModal(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Detail Chat</h3>
+      <button class="modal-close" onclick="closeModal(event)">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-label">Pertanyaan User</div>
+        <div class="modal-text" id="modalQuestion"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-label">Jawaban AI</div>
+        <div class="modal-text" id="modalAnswer"></div>
+      </div>
+    </div>
+  </div>
+</div>
 
-  new Chart(document.getElementById('chartHarian'), {
-    type: 'bar',
-    data: {
-      labels: labels,
-      datasets: [{
-        label: 'Jumlah Chat',
-        data: data,
-        backgroundColor: 'rgba(59,130,246,0.7)',
-        borderColor: 'rgba(96,165,250,1)',
-        borderWidth: 1,
-        borderRadius: 6,
-      }]
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: { display: false }
-      },
-      scales: {
-        y: {
-          beginAtZero: true,
-          ticks: { color: 'rgba(180,210,255,0.45)', font: { family: 'JetBrains Mono', size: 10 } },
-          grid: { color: 'rgba(99,160,255,0.08)' }
-        },
-        x: {
-          ticks: { color: 'rgba(180,210,255,0.45)', font: { family: 'JetBrains Mono', size: 10 } },
-          grid: { display: false }
-        }
-      }
+<script>
+  window.chartLabels = @json($chartLabels ?? []);
+  window.chartData = @json($chartData ?? []);
+  window.catLabels = @json($knowledgeByCategory->pluck('kategori') ?? []);
+  window.catData = @json($knowledgeByCategory->pluck('count') ?? []);
+
+  function toggleUserMenu(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('userMenuDropdown');
+    dropdown.classList.toggle('show');
+  }
+
+  document.addEventListener('click', function(event) {
+    const dropdown = document.getElementById('userMenuDropdown');
+    if (dropdown && dropdown.classList.contains('show')) {
+      dropdown.classList.remove('show');
     }
   });
 </script>
+<script src="{{ asset('js/monitoring.js') }}"></script>
 
 </body>
 </html>

@@ -75,12 +75,14 @@ Route::post('/api/chat-log', function (Request $request) {
 */
 Route::post('/api/save-chat', function (Request $request) {
     DB::connection('ai_chat')->table('chat_history')->insert([
-        'question'   => $request->pertanyaan ?? '',
-        'answer'     => $request->jawaban ?? '',
-        'timestamp'  => now(),
+        'pertanyaan' => $request->question ?? '',
+        'jawaban'    => $request->answer ?? '',
+        'sumber'     => '',
+        'created_at' => now(),
+        'updated_at' => now(),
     ]);
     return response()->json(['status' => 'success', 'message' => 'Chat saved']);
-})->withoutMiddleware(['VerifyCsrfToken']);
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -96,88 +98,90 @@ Route::post('/logout', function (Request $request) {
 
 /*
 |--------------------------------------------------------------------------
+| API Proxy Bridge untuk Bypass Firewall Port cPanel
+|--------------------------------------------------------------------------
+*/
+Route::post('/proxy/chat', function (Request $request) {
+    $apiUrl = env('CHATBOT_API_URL', 'http://127.0.0.1:8002');
+    $response = Illuminate\Support\Facades\Http::timeout(60)
+        ->post("{$apiUrl}/chat", $request->all());
+    return response()->json($response->json(), $response->status());
+});
+
+Route::get('/proxy/llm', function () {
+    $apiUrl = env('CHATBOT_API_URL', 'http://127.0.0.1:8002');
+    $response = Illuminate\Support\Facades\Http::timeout(10)
+        ->get("{$apiUrl}/llm");
+    return response()->json($response->json(), $response->status());
+});
+
+/*
+|--------------------------------------------------------------------------
 | Dashboard & Pages (protected)
 |--------------------------------------------------------------------------
 */
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard',  [DashboardController::class, 'index']);
-    Route::get('/upload',     fn() => view('upload'));
-    Route::get('/update',     fn() => view('update'));
     Route::get('/monitoring', [MonitoringController::class, 'index']);
 
     // ── Knowledge Base ──
     Route::get('/knowledge', [KnowledgeController::class, 'index']);
-
-    Route::post('/knowledge/store', function (Request $request) {
-        $request->validate([
-            'judul'    => 'required|string|max:255',
-            'kategori' => 'required|string',
-            'isi'      => 'required|string',
-        ]);
-
-        $filename   = Str::slug($request->judul) . '_' . time() . '.txt';
-        $folderPath = 'C:\\xampp\\htdocs\\chatbot_kms_vector\\documents\\';
-
-        if (!is_dir($folderPath)) {
-            if (!@mkdir($folderPath, 0777, true)) {
-                return redirect('/update')->with('error', 'Gagal membuat folder: ' . $folderPath);
-            }
-        }
-
-        $filePath = $folderPath . $filename;
-        $content  = "Judul: {$request->judul}\n";
-        $content .= "Kategori: {$request->kategori}\n";
-        $content .= "Tanggal: " . now() . "\n";
-        $content .= "---\n";
-        $content .= $request->isi;
-
-        try {
-            if (!file_put_contents($filePath, $content)) {
-                return redirect('/update')->with('error', 'Gagal menyimpan file ke folder.');
-            }
-
-            DB::table('knowledge')->insert([
-                'judul'      => $request->judul,
-                'kategori'   => $request->kategori,
-                'isi'        => $request->isi,
-                'file_path'  => $filePath,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            return redirect('/update')->with('success', 'Pengetahuan berhasil disimpan ke database dan file!');
-        } catch (\Exception $e) {
-            return redirect('/update')->with('error', 'Gagal menyimpan: ' . $e->getMessage());
-        }
-    });
-
+    Route::post('/knowledge/store', [KnowledgeController::class, 'store']);
+    Route::post('/knowledge/update/{id}', [KnowledgeController::class, 'update']);
     Route::delete('/knowledge/{id}', [KnowledgeController::class, 'destroy']);
+    Route::delete('/documents/{id}', [KnowledgeController::class, 'destroyDocument']);
 
-    // ── Upload PDF ──
+    // ── Upload Multi-Dokumen ──
     Route::post('/upload', function (Request $request) {
         $request->validate([
             'nama_dokumen' => 'required',
-            'file'         => 'required|mimes:pdf|max:2048',
+            'files'        => 'required|array',
+            'files.*'      => 'extensions:pdf,docx,doc,xlsx,xls,txt,csv,jpg,jpeg,png,bmp|max:10240',
         ]);
 
-        $file       = $request->file('file');
-        $namaFile   = time() . '_' . $file->getClientOriginalName();
-        $destFolder = 'C:\\xampp\\htdocs\\chatbot_kms_vector\\documents';
+        $files = $request->file('files');
+        $successCount = 0;
+        $errors = [];
+        
+        foreach ($files as $file) {
+            try {
+                // 1. Kirim file ke FastAPI untuk diproses LANGSUNG
+                $apiUrl = env('CHATBOT_API_URL', 'http://127.0.0.1:8002');
+                $response = Illuminate\Support\Facades\Http::timeout(120)->attach(
+                    'file', 
+                    file_get_contents($file->getRealPath()), 
+                    $file->getClientOriginalName()
+                )->post("{$apiUrl}/upload-document");
 
-        if (!is_dir($destFolder)) {
-            @mkdir($destFolder, 0777, true);
+                if ($response->successful()) {
+                    $data = $response->json();
+                    $fullPath = $data['file_path'] ?? 'C:\\xampp\\htdocs\\chatbot_kms_vector\\documents\\' . $file->getClientOriginalName();
+
+                    // 2. Simpan record ke database
+                    DB::table('documents')->insert([
+                        'nama_dokumen' => $request->nama_dokumen . " (" . $file->getClientOriginalName() . ")",
+                        'file_path'    => $fullPath,
+                        'created_at'   => now(),
+                        'updated_at'   => now(),
+                    ]);
+                    $successCount++;
+                } else {
+                    $errors[] = "Gagal memproses {$file->getClientOriginalName()}: " . $response->body();
+                }
+            } catch (\Exception $e) {
+                $errors[] = "Error koneksi pada {$file->getClientOriginalName()}: " . $e->getMessage();
+            }
         }
 
-        $file->move($destFolder, $namaFile);
-        $fullPath = $destFolder . '\\' . $namaFile;
+        if ($successCount > 0) {
+            $msg = "✅ Berhasil upload & ingest $successCount dokumen.";
+            if (count($errors) > 0) {
+                $msg .= " Namun ada " . count($errors) . " error.";
+                return back()->with('success', $msg)->with('error', implode(' | ', $errors));
+            }
+            return back()->with('success', $msg);
+        }
 
-        DB::table('documents')->insert([
-            'nama_dokumen' => $request->nama_dokumen,
-            'file_path'    => $fullPath,
-            'created_at'   => now(),
-            'updated_at'   => now(),
-        ]);
-
-        return back()->with('success', '✅ Upload berhasil! File disimpan ke: ' . $fullPath);
+        return back()->with('error', '❌ Semua upload gagal: ' . implode(' | ', $errors));
     });
 });
